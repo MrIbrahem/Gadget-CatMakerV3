@@ -670,6 +670,43 @@ $(function () {
                               id: "secondCatInput"
                         });
 
+                        var suggestButton = new OO.ui.ButtonWidget({
+                              icon: 'lightbulb',
+                              framed: false,
+                              title: 'اقتراح اسم التصنيف العربي من الروبوت'
+                        });
+
+                        suggestButton.on('click', async function () {
+                              var englishCat = firstCatInput.getValue();
+                              if (!englishCat) {
+                                    addToLogs("يُرجى إدخال اسم التصنيف الأجنبي أولاً.");
+                                    return;
+                              }
+                              try {
+                                    var response = await fetch('https://armake.toolforge.org/api/' + encodeURIComponent(englishCat));
+                                    if (!response.ok) {
+                                          throw new Error('API request failed');
+                                    }
+                                    var data = await response.json();
+                                    if (data.result && typeof data.result === 'string' && data.result !== "") {
+                                          secondCatInput.setValue(data.result);
+                                          secondCatInput.$element.attr('title', 'اقتراح من الروبوت');
+                                          addToLogs("تم اقتراح: " + data.result);
+                                    } else {
+                                          addToLogs("لا يوجد اقتراح من الروبوت.");
+                                    }
+                              } catch (error) {
+                                    console.error("Error:", error);
+                                    addToLogs("خطأ في الاتصال بخدمة الاقتراحات.");
+                              }
+                        });
+
+                        var secondCatInputLayout = new OO.ui.ActionFieldLayout(
+                              secondCatInput,
+                              suggestButton,
+                              { align: 'top' }
+                        );
+
 
 
                         languageListLabel = new OO.ui.FieldsetLayout({
@@ -712,7 +749,7 @@ $(function () {
                               "<div style = 'max-width: 50em;border-top: 3px dashed #bbb;margin:20px 0px;'></div>",
 
                               secondCatInputLabel.$element,
-                              secondCatInput.$element,
+                              secondCatInputLayout.$element,
                               "<div style = 'max-width: 50em;border-top: 3px dashed #bbb;margin:20px 0px;'></div>",
 
                               logsInputLabel.$element,
